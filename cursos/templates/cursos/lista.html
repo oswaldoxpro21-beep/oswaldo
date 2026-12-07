@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Catálogo de Estudiantes</title>
+    <link rel="stylesheet" href="https://jsdelivr.net">
+</head>
+<body class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Listado de Estudiantes</h1>
+    </div>
+
+    <!-- FORMULARIO DE BÚSQUEDA GET CON BOTÓN LIMPIAR -->
+    <form method="get" class="row g-2 mb-4">
+        <div class="col-md-8">
+            <input type="text" name="q" class="form-control" placeholder="Buscar por nombre, apellido o matrícula..." value="{{ query }}">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">Buscar</button>
+            <a href="?" class="btn btn-outline-secondary w-100">Limpiar</a>
+        </div>
+    </form>
+
+    <!-- RESULTADOS DE ESTUDIANTES -->
+    <div class="row">
+        {% for estudiante in estudiantes %}
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ estudiante.nombre }} {{ estudiante.apellido }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">Matrícula: {{ estudiante.matricula }}</h6>
+                    <p class="card-text"><strong>Email:</strong> {{ estudiante.email }}</p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="alert alert-warning">No se encontraron estudiantes que coincidan con "{{ query }}".</div>
+        {% endfor %}
+    </div>
+
+    <!-- PAGINACIÓN -->
+    {% if is_paginated %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}">Anterior</a>
+                </li>
+            {% endif %}
+            <li class="page-item active">
+                <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}">Siguiente</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle de Estudiante</title>
+    <link rel="stylesheet" href="https://jsdelivr.net">
+</head>
+<body class="container mt-4">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            <h3>{{ estudiante.nombre }} {{ estudiante.apellido }}</h3>
+        </div>
+        <div class="card-body">
+            <p><strong>Matrícula:</strong> {{ estudiante.matricula }}</p>
+            <p><strong>Email:</strong> {{ estudiante.email }}</p>
+            <a href="{% url 'web_lista_estudiantes' %}" class="btn btn-secondary btn-sm">Volver a la lista</a>
+        </div>
+    </div>
+
+    <!-- SECCIÓN DE INSCRIPCIÓN A CURSOS (Reto 2) -->
+    <div class="row">
+        <div class="col-md-6">
+            <h4>Cursos Inscritos</h4>
+            <ul class="list-group mb-3">
+                <!-- Si ManyToMany está en Curso usa estudiante.curso_set.all; si está en Estudiante usa estudiante.cursos.all -->
+                {% for curso in estudiante.curso_set.all %}
+                    <li class="list-group-item">{{ curso.nombre }} ({{ curso.codigo }})</li>
+                {% empty %}
+                    <li class="list-group-item text-muted">No está inscrito en ningún curso.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {% if user.is_authenticated %}
+        <div class="col-md-6">
+            <h4>Inscribir a un Nuevo Curso</h4>
+            <form method="post" action="{% url 'web_inscribir_curso' estudiante.pk %}" class="d-flex gap-2">
+                {% csrf_token %}
+                <select name="curso_id" class="form-select" required>
+                    <option value="">Selecciona un curso...</option>
+                    {% for c in todos_los_cursos %}
+                        <option value="{{ c.pk }}">{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-success">Inscribir</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
